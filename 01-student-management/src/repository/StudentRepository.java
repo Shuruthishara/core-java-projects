@@ -8,15 +8,14 @@ import model.Student;
 
 public class StudentRepository {
     //This way of declaring here is called Dependency Injection / Constructor Injection.
-    private final StudentFileStorage studentFileStorage;
+    private final StudentStorage studentStorage;
     Map<String, Student> studentMap = new TreeMap<>();
 
-
-    public StudentRepository(StudentFileStorage studentFileStorage) {
-        this.studentFileStorage = studentFileStorage;
+    public StudentRepository(StudentStorage studentStorage) {
+        this.studentStorage = studentStorage;
 
         //Loading existing file data to local TreeMap 
-        Collection<Student> students = studentFileStorage.loadStudentsFromFile();
+        Collection<Student> students = studentStorage.loadStudentsFromStorage();
 
         for (Student student : students)
             studentMap.put(student.getStudentID(), student);
@@ -24,7 +23,7 @@ public class StudentRepository {
 
     public void save(Student student) {
         studentMap.put(student.getStudentID(), student);
-        studentFileStorage.saveStudentsToFile(studentMap.values());
+        studentStorage.saveStudentsToStorage(studentMap.values());
     }
 
     public Collection<Student> getAll() {
@@ -41,7 +40,7 @@ public class StudentRepository {
 
     public Student deleteByID(String ID) {
         Student removedStudent = studentMap.remove(ID);
-        studentFileStorage.saveStudentsToFile(studentMap.values());
+        studentStorage.saveStudentsToStorage(studentMap.values());
         return removedStudent;
     }
 }

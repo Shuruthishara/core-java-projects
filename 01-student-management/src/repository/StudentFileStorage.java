@@ -5,14 +5,15 @@ import java.util.*;
 
 import model.Student;
 
-public class StudentFileStorage {
+public class StudentFileStorage implements StudentStorage{
     //As workspace is on core-java-projects folder, CWD is core-java-projects folder, not 01-student-management.
     //So 01-student-management should be mentioned. Or you should open 01-student-management as worksapce to set same CWD, 
     //to make this FILE_PATH = "data/students.csv" work. But if done so, git link to the core-java-projects is lost and become untackable. 
     //You have to create 01-student-management as separarte repo to track it.
     private final String FILE_PATH = "01-student-management/data/students.csv";
 
-    public Collection<Student> loadStudentsFromFile(){
+    @Override
+    public Collection<Student> loadStudentsFromStorage(){
         File file = new File(FILE_PATH);
         Collection<Student> studentList = new ArrayList<>();
 
@@ -43,7 +44,8 @@ public class StudentFileStorage {
         return studentList;
     }
 
-    public void saveStudentsToFile(Collection<Student> students){
+    @Override
+    public void saveStudentsToStorage(Collection<Student> students){
         // System.out.println(System.getProperty("user.dir"));
         // System.out.println("File: " + new File(FILE_PATH).getAbsolutePath());
         // System.out.println("Data exists: " + new File("data").exists());
