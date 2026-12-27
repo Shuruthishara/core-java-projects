@@ -27,10 +27,6 @@ public class StudentService {
         return repository.getAll();
     }
 
-    // public Student findStudentByID(String ID) {        
-    //     return repository.findByID(ID);
-    // }
-
     public boolean updateStudent(Student student) {
         if(!repository.existsByID(student.getStudentID()))
             return false;

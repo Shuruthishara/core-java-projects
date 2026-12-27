@@ -1,46 +1,29 @@
 package repository;
 
 import java.util.Collection;
-import java.util.Map;
-import java.util.TreeMap;
 
 import model.Student;
 
 public class StudentRepository {
-    //This way of declaring here is called Dependency Injection / Constructor Injection.
     private final StudentStorage studentStorage;
-    Map<String, Student> studentMap = new TreeMap<>();
 
     public StudentRepository(StudentStorage studentStorage) {
         this.studentStorage = studentStorage;
-
-        //Loading existing file data to local TreeMap 
-        Collection<Student> students = studentStorage.loadStudentsFromStorage();
-
-        for (Student student : students)
-            studentMap.put(student.getStudentID(), student);
     }
 
     public void save(Student student) {
-        studentMap.put(student.getStudentID(), student);
-        studentStorage.saveStudentsToStorage(studentMap.values());
+        studentStorage.save(student);
     }
 
     public Collection<Student> getAll() {
-        return studentMap.values();
+        return studentStorage.getAll();
     }
 
     public boolean existsByID(String ID) {
-        return studentMap.containsKey(ID);
-    }
-
-    public Student findByID(String ID) {
-        return studentMap.get(ID);
+        return studentStorage.existsByID(ID);
     }
 
     public Student deleteByID(String ID) {
-        Student removedStudent = studentMap.remove(ID);
-        studentStorage.saveStudentsToStorage(studentMap.values());
-        return removedStudent;
+        return studentStorage.deleteByID(ID);
     }
 }

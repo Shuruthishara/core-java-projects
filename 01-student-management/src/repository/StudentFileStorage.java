@@ -12,8 +12,24 @@ public class StudentFileStorage implements StudentStorage{
     //You have to create 01-student-management as separarte repo to track it.
     private final String FILE_PATH = "01-student-management/data/students.csv";
 
+    public void writeToFile(Collection<Student> studentList, boolean fileMode) {
+        try (BufferedWriter fileWriter = new BufferedWriter(new FileWriter(FILE_PATH, fileMode))) {
+            for (Student student : studentList) {
+                fileWriter.write(student.toCSV());
+                fileWriter.newLine();
+            }
+        } catch (IOException e) {
+            System.out.println("Unable to save student: Error writing file.");
+        } 
+    }
+
     @Override
-    public Collection<Student> loadStudentsFromStorage(){
+    public void save(Student student) {
+        writeToFile(List.of(student), true); 
+    } 
+
+    @Override
+    public Collection<Student> getAll(){
         File file = new File(FILE_PATH);
         Collection<Student> studentList = new ArrayList<>();
 
@@ -45,19 +61,36 @@ public class StudentFileStorage implements StudentStorage{
     }
 
     @Override
-    public void saveStudentsToStorage(Collection<Student> students){
-        // System.out.println(System.getProperty("user.dir"));
-        // System.out.println("File: " + new File(FILE_PATH).getAbsolutePath());
-        // System.out.println("Data exists: " + new File("data").exists());
+    public boolean existsByID(String ID) {
+        Collection<Student> studentList = getAll();
 
-        try (BufferedWriter fileWriter = new BufferedWriter(new FileWriter(FILE_PATH))) {
+        for (Student student : studentList)
+            if (student.getStudentID().equals(ID))
+                return true;
+        
+        return false;
+    }
 
-            for (Student student : students) {
-                fileWriter.write(student.toCSV());
-                fileWriter.newLine();
+    @Override
+    public Student deleteByID(String ID) {
+        Collection<Student> studentList = getAll();
+
+        Student studentToBeDeleted = null;
+
+        for (Student student : studentList)
+            if (student.getStudentID().equals(ID)){
+                studentToBeDeleted = student;
+                break;
             }
-        } catch (IOException e) {
-            System.out.println("Error writing file.");
-        }
+        
+        studentList.remove(studentToBeDeleted);
+
+        rewriteFile(studentList);
+
+        return studentToBeDeleted;
+    }
+
+    public void rewriteFile(Collection<Student> studentList) {
+        writeToFile(studentList, false);
     }
 }

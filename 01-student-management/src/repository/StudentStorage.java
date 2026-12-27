@@ -4,6 +4,11 @@ import java.util.Collection;
 import model.Student;
 
 public interface StudentStorage {
-    Collection<Student> loadStudentsFromStorage();
-    void saveStudentsToStorage(Collection<Student> students)
+    void save(Student student); 
+
+    Collection<Student> getAll();
+
+    boolean existsByID(String ID);
+
+    Student deleteByID(String ID);
 }
